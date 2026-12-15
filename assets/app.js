@@ -77,3 +77,15 @@
     })
     .catch(function () {});
 })();
+
+/* المساعد الآلي — ملف مستقل */
+(function () {
+  if (window.__mzAssistantLoaded) return;
+  window.__mzAssistantLoaded = true;
+  var cur = document.currentScript && document.currentScript.src;
+  var base = cur ? cur.replace(/assets\/app\.js.*$/, '') : (window.MONJEZ_BASE || '');
+  var s = document.createElement('script');
+  s.src = base + 'assets/assistant.js';
+  s.async = true;
+  document.body.appendChild(s);
+})();
