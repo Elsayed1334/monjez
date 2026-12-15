@@ -135,18 +135,20 @@
  }
 
  var idx = null;
+  var IDX_URL = BASE + 'data/assistant-index-' + (EN ? 'en' : 'ar') + '.json';
+  var IDX_KEY = 'mz-idx-v2-' + (EN ? 'en' : 'ar');
  function loadIndex(cb) {
  if (idx) return cb(idx);
  try {
- var c = localStorage.getItem('mz-idx-v1');
+ var c = localStorage.getItem(IDX_KEY);
  if (c) { idx = JSON.parse(c); return cb(idx); }
  } catch (e) {}
- fetch(BASE + 'data/assistant-index.json', { cache: 'force-cache' })
+ fetch(IDX_URL, { cache: 'force-cache' })
  .then(function (r) { return r.ok ? r.json() : null; })
  .then(function (d) {
  if (d && d.items) {
  idx = d;
- try { localStorage.setItem('mz-idx-v1', JSON.stringify(d)); } catch (e) {}
+ try { localStorage.setItem(IDX_KEY, JSON.stringify(d)); } catch (e) {}
  }
  cb(idx);
  })
