@@ -13,8 +13,10 @@ jobs:
       - name: Assemble and unpack the site archive
         run: |
           set -e
-          if [ -d .publish ]; then
-            cat .publish/p* > /tmp/site.b64
+          rm -f p00 p01 p02
+          rm -rf .publish/.publish
+          if [ -d .publish ] && [ -f .publish/READY ]; then
+            cat .publish/p[0-9][0-9] > /tmp/site.b64
             base64 -d /tmp/site.b64 > site.zip
             unzip -o -q site.zip -d .
             rm -rf .publish site.zip
@@ -31,4 +33,6 @@ jobs:
             git add -A
             git commit -m "publish site [skip ci]" || true
             git push
+          else
+            echo "no archive ready"
           fi
