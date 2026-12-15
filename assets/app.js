@@ -78,14 +78,30 @@
     .catch(function () {});
 })();
 
-/* المساعد الآلي — ملف مستقل */
-(function () {
-  if (window.__mzAssistantLoaded) return;
-  window.__mzAssistantLoaded = true;
-  var cur = document.currentScript && document.currentScript.src;
-  var base = cur ? cur.replace(/assets\/app\.js.*$/, '') : (window.MONJEZ_BASE || '');
-  var s = document.createElement('script');
-  s.src = base + 'assets/assistant.js';
-  s.async = true;
-  document.body.appendChild(s);
+/* ---- PWA: register service worker + install button ---- */
+(function(){
+  var base = window.MONJEZ_BASE || '';
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register(base + 'sw.js', {scope: base}).catch(function(){});
+    });
+  }
+  var btn = document.getElementById('mnzInstall');
+  var hint = document.getElementById('mnzIosHint');
+  if (!btn) return;
+  var ua = navigator.userAgent || '';
+  var isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (standalone) return;
+  if (isIos) { btn.hidden = true; if (hint) hint.hidden = false; return; }
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferred = e; btn.hidden = false;
+  });
+  btn.addEventListener('click', function(){
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function(){ deferred = null; btn.hidden = true; });
+  });
+  window.addEventListener('appinstalled', function(){ btn.hidden = true; });
 })();

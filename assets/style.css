@@ -257,3 +257,11 @@ footer.site a:hover{color:var(--gold-soft)}
 .vcard .cap b{display:block;color:var(--navy);font-size:15.5px;line-height:1.5}
 .vcard .cap small{color:var(--muted);font-size:13px}
 .empty{background:var(--paper);border:1px dashed #C9C2AE;border-radius:var(--radius);padding:26px;text-align:center;color:var(--muted)}
+
+/* whatsapp share bar */
+.sharebar{padding:8px 0 0}
+.sharebar .wa{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;
+  color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none}
+.sharebar .wa:hover{border-color:var(--gold);color:var(--navy)}
+.sharebar .wa svg{color:#25D366}
+.btn.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold)}
