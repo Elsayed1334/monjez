@@ -95,7 +95,7 @@
   try { reported = JSON.parse(localStorage.getItem('monjez_reported') || '{}'); } catch (e) { reported = {}; }
   function saveReported() { localStorage.setItem('monjez_reported', JSON.stringify(reported)); }
 
-  var BLOCKED = ['test-msg-', 'test message'];
+  var BLOCKED = ['test-msg-', 'test message', 'تجربة النافذتين'];
   function isBlocked(m) {
     if (!m) return true;
     var t = (m.text || '').toLowerCase();
