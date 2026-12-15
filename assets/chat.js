@@ -95,11 +95,21 @@
   try { reported = JSON.parse(localStorage.getItem('monjez_reported') || '{}'); } catch (e) { reported = {}; }
   function saveReported() { localStorage.setItem('monjez_reported', JSON.stringify(reported)); }
 
+  var BLOCKED = ['test-msg-', 'test message'];
+  function isBlocked(m) {
+    if (!m) return true;
+    var t = (m.text || '').toLowerCase();
+    for (var i = 0; i < BLOCKED.length; i++) {
+      if (t.indexOf(BLOCKED[i]) === 0 || (m.id || '').indexOf('test-msg') !== -1) return true;
+    }
+    return false;
+  }
+
   var seen = {};
   var count = 0;
 
   function addMessage(m) {
-    if (!m || !m.text) return;
+    if (!m || !m.text || isBlocked(m)) return;
     var id = m.id || ('x' + Math.random());
     if (seen[id] || reported[id]) return;
     seen[id] = true;
