@@ -1,385 +1,387 @@
 /* منجز — المساعد الآلي (ويدجت عايم + صفحة كاملة)
- يجاوب من ذكاء اصطناعي (Gemini عبر وسيط Apps Script)، ولو الوسيط وقع بيرجع
- للبحث المحلي في محتوى الموقع نفسه. مفيش أي مفتاح هنا. */
+   يجاوب من ذكاء اصطناعي (Gemini عبر وسيط Apps Script)، ولو الوسيط وقع بيرجع
+   للبحث المحلي في محتوى الموقع نفسه. مفيش أي مفتاح هنا. */
 (function () {
- 'use strict';
+  'use strict';
 
- var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxkGXn_EiSAMazoupqMXaziXm1fAynqWAJLkykjrFM-lbs1oxygzWJWPXq8lvGlWgBl/exec';
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxkGXn_EiSAMazoupqMXaziXm1fAynqWAJLkykjrFM-lbs1oxygzWJWPXq8lvGlWgBl/exec';
 
- var SELF = document.currentScript && document.currentScript.src;
- if (!SELF) {
- var all = document.getElementsByTagName('script');
- for (var i = all.length - 1; i >= 0; i--) {
- if (/assistant\.js/.test(all[i].src)) { SELF = all[i].src; break; }
- }
- }
- var BASE = SELF ? SELF.replace(/assets\/assistant\.js.*$/, '') : '';
- var EN = (document.documentElement.lang || 'ar').toLowerCase().indexOf('en') === 0;
+  var SELF = document.currentScript && document.currentScript.src;
+  if (!SELF) {
+    var all = document.getElementsByTagName('script');
+    for (var i = all.length - 1; i >= 0; i--) {
+      if (/assistant\.js/.test(all[i].src)) { SELF = all[i].src; break; }
+    }
+  }
+  var BASE = SELF ? SELF.replace(/assets\/assistant\.js.*$/, '') : '';
+  var EN = (document.documentElement.lang || 'ar').toLowerCase().indexOf('en') === 0;
 
- var T = EN ? {
- fab: 'Monjez assistant',
- title: 'Monjez assistant',
- sub: 'Ask about iqama, work permit, GOSI, traffic',
- placeholder: 'Write your question…',
- send: 'Send',
- typing: 'Typing…',
- open: 'Open the full page',
- close: 'Close',
- clear: 'New chat',
- intro: 'Hi. Ask me anything about residency, work permits, GOSI, traffic or Sadaad payments in Saudi Arabia.',
- quick: ['My iqama expired, what now?', 'GOSI biller code', 'How do I renew a work permit?', 'Do fines block renewal?', 'Sponsorship transfer rules', 'Iqama late fee'],
- offline: 'The smart assistant is not reachable right now, so this answer comes from the site content:',
- nothing: 'I could not find a sure answer on the site. Ask in the visitor room or check the official platforms.',
- rate: 'Too many messages for now. Try again shortly, or ask in the visitor room.',
- srcLabel: 'Source',
- localTag: 'Answered from the site',
- err: 'Something went wrong. Try again.'
- } : {
- fab: 'مساعد منجز',
- title: 'مساعد منجز',
- sub: 'اسأل عن الإقامة، رخصة العمل، التأمينات، المرور',
- placeholder: 'اكتب سؤالك…',
- send: 'إرسال',
- typing: 'بيكتب…',
- open: 'افتح الصفحة الكاملة',
- close: 'إغلاق',
- clear: 'محادثة جديدة',
- intro: 'أهلاً. اسألني عن الإقامة، رخصة العمل، التأمينات، المرور، أو السداد في السعودية.',
- quick: ['إقامتي خلصت، أعمل إيه؟', 'رمز سداد التأمينات', 'رخصة العمل بتتجدد إزاي؟', 'المخالفات بتمنع التجديد؟', 'نقل الكفالة شروطه إيه؟', 'غرامة تأخير الإقامة'],
- offline: 'المساعد الذكي مش متاح دلوقتي، فالإجابة دي من محتوى الموقع:',
- nothing: 'مالقيتش إجابة مؤكدة في الموقع. اسأل في غرفة الزوار أو راجع المنصات الرسمية.',
- rate: 'وصلت لحد الرسائل دلوقتي. جرب بعد شوية، أو اسأل في غرفة الزوار.',
- srcLabel: 'المصدر',
- localTag: 'إجابة من الموقع',
- err: 'حصلت مشكلة. جرب تاني.'
- };
+  var T = EN ? {
+    fab: 'Monjez assistant',
+    title: 'Monjez assistant',
+    sub: 'Ask about iqama, work permit, GOSI, traffic',
+    placeholder: 'Write your question…',
+    send: 'Send',
+    typing: 'Typing…',
+    open: 'Open the full page',
+    close: 'Close',
+    clear: 'New chat',
+    intro: 'Hi. Ask me anything about residency, work permits, GOSI, traffic or Sadaad payments in Saudi Arabia.',
+    quick: ['My iqama expired, what now?', 'GOSI biller code', 'How do I renew a work permit?', 'Do fines block renewal?', 'Sponsorship transfer rules', 'Iqama late fee'],
+    offline: 'The smart assistant is not reachable right now, so this answer comes from the site content:',
+    nothing: 'I could not find a sure answer on the site. Ask in the visitor room or check the official platforms.',
+    rate: 'Too many messages for now. Try again shortly, or ask in the visitor room.',
+    srcLabel: 'Source',
+    localTag: 'Answered from the site',
+    err: 'Something went wrong. Try again.'
+  } : {
+    fab: 'مساعد منجز',
+    title: 'مساعد منجز',
+    sub: 'اسأل عن الإقامة، رخصة العمل، التأمينات، المرور',
+    placeholder: 'اكتب سؤالك…',
+    send: 'إرسال',
+    typing: 'بيكتب…',
+    open: 'افتح الصفحة الكاملة',
+    close: 'إغلاق',
+    clear: 'محادثة جديدة',
+    intro: 'أهلاً. اسألني عن الإقامة، رخصة العمل، التأمينات، المرور، أو السداد في السعودية.',
+    quick: ['إقامتي خلصت، أعمل إيه؟', 'رمز سداد التأمينات', 'رخصة العمل بتتجدد إزاي؟', 'المخالفات بتمنع التجديد؟', 'نقل الكفالة شروطه إيه؟', 'غرامة تأخير الإقامة'],
+    offline: 'المساعد الذكي مش متاح دلوقتي، فالإجابة دي من محتوى الموقع:',
+    nothing: 'مالقيتش إجابة مؤكدة في الموقع. اسأل في غرفة الزوار أو راجع المنصات الرسمية.',
+    rate: 'وصلت لحد الرسائل دلوقتي. جرب بعد شوية، أو اسأل في غرفة الزوار.',
+    srcLabel: 'المصدر',
+    localTag: 'إجابة من الموقع',
+    err: 'حصلت مشكلة. جرب تاني.'
+  };
 
- /* ---------- style ---------- */
- var CSS = [
- '.mz-fab{position:fixed;left:16px;bottom:16px;z-index:9000;display:flex;align-items:center;gap:8px;',
- 'background:#0F172A;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 15px/1 Tajawal,system-ui,sans-serif;',
- 'box-shadow:0 8px 24px rgba(15,23,42,.28);cursor:pointer}',
- '.mz-fab:hover{transform:translateY(-1px)}',
- '.mz-fab b{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3FBF7F}',
- '.mz-panel{position:fixed;left:16px;bottom:76px;z-index:9001;width:370px;max-width:calc(100vw - 32px);height:520px;max-height:calc(100vh - 110px);',
- 'background:#fff;border:1px solid #E3E0D5;border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.24);display:none;flex-direction:column;overflow:hidden;direction:inherit}',
- '.mz-panel.on{display:flex}',
- '.mz-inline{position:static;display:flex;width:100%;max-width:none;height:560px;max-height:none;box-shadow:none;border-radius:14px}',
- '.mz-hd{background:#0F172A;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}',
- '.mz-hd .mz-dot{width:9px;height:9px;border-radius:50%;background:#3FBF7F;flex:0 0 auto}',
- '.mz-hd .mz-tt{flex:1;min-width:0}',
- '.mz-hd .mz-tt b{display:block;font:700 15px/1.3 Tajawal,system-ui,sans-serif}',
- '.mz-hd .mz-tt small{display:block;color:#B9C3D6;font:400 12px/1.4 Tajawal,system-ui,sans-serif;margin-top:2px}',
- '.mz-hd button{background:transparent;border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;line-height:1}',
- '.mz-log{flex:1;overflow-y:auto;padding:14px;background:#FCFBF6;display:flex;flex-direction:column;gap:10px;direction:inherit}',
- '.mz-m{max-width:88%;padding:10px 12px;border-radius:12px;font:400 14.5px/1.7 Tajawal,system-ui,sans-serif;white-space:pre-wrap;word-break:break-word}',
- '.mz-m.a{background:#fff;border:1px solid #E3E0D5;align-self:flex-start;color:#16202F}',
- '.mz-m.u{background:#0F172A;color:#fff;align-self:flex-end}',
- '.mz-m a{color:#0B6B4F;text-decoration:underline}',
- '.mz-src{margin-top:6px;font:400 12px/1.5 Tajawal,system-ui,sans-serif;color:#5A6472}',
- '.mz-src a{color:#0B6B4F}',
- '.mz-tag{display:inline-block;margin-top:6px;font:600 11px/1 Tajawal,system-ui,sans-serif;color:#7A4A00;background:#FFF6E8;border:1px solid #F0D3A3;border-radius:6px;padding:4px 6px}',
- '.mz-quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px;background:#FCFBF6}',
- '.mz-quick button{background:#fff;border:1px solid #E3E0D5;border-radius:999px;padding:7px 11px;font:500 12.5px/1 Tajawal,system-ui,sans-serif;color:#16202F;cursor:pointer}',
- '.mz-quick button:hover{border-color:#C9A227}',
- '.mz-typing{display:flex;gap:4px;align-self:flex-start;background:#fff;border:1px solid #E3E0D5;border-radius:12px;padding:12px}',
- '.mz-typing i{width:6px;height:6px;border-radius:50%;background:#8A93A5;animation:mzbl 1.1s infinite}',
- '.mz-typing i:nth-child(2){animation-delay:.18s}.mz-typing i:nth-child(3){animation-delay:.36s}',
- '@keyframes mzbl{0%,60%,100%{opacity:.25}30%{opacity:1}}',
- '.mz-form{display:flex;gap:8px;padding:10px;border-top:1px solid #E3E0D5;background:#fff;align-items:flex-end}',
- '.mz-form textarea{flex:1;resize:none;min-height:42px;max-height:110px;border:1px solid #D8D3C4;border-radius:10px;padding:10px 12px;font:400 14px/1.5 Tajawal,system-ui,sans-serif;color:#16202F;background:#fff}',
- '.mz-form textarea:focus{outline:2px solid #E9D9A0;border-color:#C9A227}',
- '.mz-form button{background:#0F172A;color:#fff;border:0;border-radius:10px;padding:0 16px;height:42px;font:600 14px/1 Tajawal,system-ui,sans-serif;cursor:pointer}',
- '.mz-form button[disabled]{opacity:.5;cursor:default}',
- '.mz-foot{font:400 11px/1.4 Tajawal,system-ui,sans-serif;color:#7B8494;padding:0 12px 8px;background:#fff;text-align:center}',
- '@media(max-width:420px){.mz-panel{left:8px;right:8px;width:auto;bottom:70px;height:70vh}}'
- ].join('');
+  /* ---------- style ---------- */
+  var CSS = [
+    '.mz-fab{position:fixed;left:16px;bottom:16px;z-index:9000;display:flex;align-items:center;gap:8px;',
+    'background:#0F172A;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 15px/1 Tajawal,system-ui,sans-serif;',
+    'box-shadow:0 8px 24px rgba(15,23,42,.28);cursor:pointer}',
+    '.mz-fab:hover{transform:translateY(-1px)}',
+    '.mz-fab b{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3FBF7F}',
+    '.mz-panel{position:fixed;left:16px;bottom:76px;z-index:9001;width:370px;max-width:calc(100vw - 32px);height:520px;max-height:calc(100vh - 110px);',
+    'background:#fff;border:1px solid #E3E0D5;border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.24);display:none;flex-direction:column;overflow:hidden;direction:inherit}',
+    '.mz-panel.on{display:flex}',
+    '.mz-inline{position:static;display:flex;width:100%;max-width:none;height:560px;max-height:none;box-shadow:none;border-radius:14px}',
+    '.mz-hd{background:#0F172A;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}',
+    '.mz-hd .mz-dot{width:9px;height:9px;border-radius:50%;background:#3FBF7F;flex:0 0 auto}',
+    '.mz-hd .mz-tt{flex:1;min-width:0}',
+    '.mz-hd .mz-tt b{display:block;font:700 15px/1.3 Tajawal,system-ui,sans-serif}',
+    '.mz-hd .mz-tt small{display:block;color:#B9C3D6;font:400 12px/1.4 Tajawal,system-ui,sans-serif;margin-top:2px}',
+    '.mz-hd button{background:transparent;border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;line-height:1}',
+    '.mz-log{flex:1;overflow-y:auto;padding:14px;background:#FCFBF6;display:flex;flex-direction:column;gap:10px;direction:inherit}',
+    '.mz-m{max-width:88%;padding:10px 12px;border-radius:12px;font:400 14.5px/1.7 Tajawal,system-ui,sans-serif;white-space:pre-wrap;word-break:break-word}',
+    '.mz-m.a{background:#fff;border:1px solid #E3E0D5;align-self:flex-start;color:#16202F}',
+    '.mz-m.u{background:#0F172A;color:#fff;align-self:flex-end}',
+    '.mz-m a{color:#0B6B4F;text-decoration:underline}',
+    '.mz-src{margin-top:6px;font:400 12px/1.5 Tajawal,system-ui,sans-serif;color:#5A6472}',
+    '.mz-src a{color:#0B6B4F}',
+    '.mz-tag{display:inline-block;margin-top:6px;font:600 11px/1 Tajawal,system-ui,sans-serif;color:#7A4A00;background:#FFF6E8;border:1px solid #F0D3A3;border-radius:6px;padding:4px 6px}',
+    '.mz-quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px;background:#FCFBF6}',
+    '.mz-quick button{background:#fff;border:1px solid #E3E0D5;border-radius:999px;padding:7px 11px;font:500 12.5px/1 Tajawal,system-ui,sans-serif;color:#16202F;cursor:pointer}',
+    '.mz-quick button:hover{border-color:#C9A227}',
+    '.mz-typing{display:flex;gap:4px;align-self:flex-start;background:#fff;border:1px solid #E3E0D5;border-radius:12px;padding:12px}',
+    '.mz-typing i{width:6px;height:6px;border-radius:50%;background:#8A93A5;animation:mzbl 1.1s infinite}',
+    '.mz-typing i:nth-child(2){animation-delay:.18s}.mz-typing i:nth-child(3){animation-delay:.36s}',
+    '@keyframes mzbl{0%,60%,100%{opacity:.25}30%{opacity:1}}',
+    '.mz-form{display:flex;gap:8px;padding:10px;border-top:1px solid #E3E0D5;background:#fff;align-items:flex-end}',
+    '.mz-form textarea{flex:1;resize:none;min-height:42px;max-height:110px;border:1px solid #D8D3C4;border-radius:10px;padding:10px 12px;font:400 14px/1.5 Tajawal,system-ui,sans-serif;color:#16202F;background:#fff}',
+    '.mz-form textarea:focus{outline:2px solid #E9D9A0;border-color:#C9A227}',
+    '.mz-form button{background:#0F172A;color:#fff;border:0;border-radius:10px;padding:0 16px;height:42px;font:600 14px/1 Tajawal,system-ui,sans-serif;cursor:pointer}',
+    '.mz-form button[disabled]{opacity:.5;cursor:default}',
+    '.mz-foot{font:400 11px/1.4 Tajawal,system-ui,sans-serif;color:#7B8494;padding:0 12px 8px;background:#fff;text-align:center}',
+    '@media(max-width:420px){.mz-panel{left:8px;right:8px;width:auto;bottom:70px;height:70vh}}'
+  ].join('');
 
- var style = document.createElement('style');
- style.textContent = CSS;
- document.head.appendChild(style);
+  var style = document.createElement('style');
+  style.textContent = CSS;
+  document.head.appendChild(style);
 
- /* ---------- helpers ---------- */
- function esc(s) {
- return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
- }
- function linkify(s) {
- var h = esc(s);
- h = h.replace(/\[([^\]\n]{1,80})\]\(((?:[\w\-]+\/)*[\w\-]+\.html)\)/g, function (m, txt, href) {
- return ' ' + txt + ' ';
- });
- h = h.replace(/\*\*(.+?)\*\*/g, ' $1 ');
- h = h.replace(/(^|[\s(])((?:[\w\-]+\/)*[\w\-]+\.html)(?=[\s).,،؛:]|$)/g, function (m, p1, p2) {
- return p1 + ' ' + p2 + ' ';
- });
- h = h.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, function (m, p1, p2) {
- return p1 + ' ' + p2 + ' ';
- });
- return h;
- }
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function linkify(s) {
+    var h = esc(s);
+    h = h.replace(/\[([^\]\n]{1,80})\]\(((?:[\w\-]+\/)*[\w\-]+\.html)\)/g, function (m, txt, href) {
+      return '<a href="' + BASE + href + '">' + txt + '</a>';
+    });
+    h = h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    h = h.replace(/(^|[\s(])((?:[\w\-]+\/)*[\w\-]+\.html)(?=[\s).,،؛:]|$)/g, function (m, p1, p2) {
+      return p1 + '<a href="' + BASE + p2 + '">' + p2 + '</a>';
+    });
+    h = h.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, function (m, p1, p2) {
+      return p1 + '<a href="' + p2 + '" target="_blank" rel="noopener">' + p2 + '</a>';
+    });
+    return h;
+  }
 
- var AR_STOP = {};
- ('في من على عن الى الي او و هل ايه إيه كيف ازاي إزاي انا أنا هو هي دي ده هذا هذه دا عايز عاوز ممكن لو كان كانت مش مفيش ان أن مع بعد قبل كل بعض ليه ليش ايش وشو the and for with what how is are do i my to of a an in on it that this').split(' ').forEach(function (w) { AR_STOP[w] = 1; });
+  var AR_STOP = {};
+  ('في من على عن الى الي او و هل ايه إيه كيف ازاي إزاي انا أنا هو هي دي ده هذا هذه دا عايز عاوز ممكن لو كان كانت مش مفيش ان أن مع بعد قبل كل بعض ليه ليش ايش وشو the and for with what how is are do i my to of a an in on it that this').split(' ').forEach(function (w) { AR_STOP[w] = 1; });
 
- function norm(s) {
- return String(s || '').toLowerCase()
- .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
- .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
- .replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
- .replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A')
- .replace(/[^\w\u0600-\u06FF]+/g, ' ')
- .replace(/\s+/g, ' ').trim();
- }
- function tokens(q) {
- return norm(q).split(' ').filter(function (t) { return t.length > 1 && !AR_STOP[t]; });
- }
+  function norm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
+      .replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A')
+      .replace(/[^\w\u0600-\u06FF]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function tokens(q) {
+    return norm(q).split(' ').filter(function (t) { return t.length > 1 && !AR_STOP[t]; });
+  }
 
- var idx = null;
- function loadIndex(cb) {
- if (idx) return cb(idx);
- try {
- var c = localStorage.getItem('mz-idx-v1');
- if (c) { idx = JSON.parse(c); return cb(idx); }
- } catch (e) {}
- fetch(BASE + 'data/assistant-index.json', { cache: 'force-cache' })
- .then(function (r) { return r.ok ? r.json() : null; })
- .then(function (d) {
- if (d && d.items) {
- idx = d;
- try { localStorage.setItem('mz-idx-v1', JSON.stringify(d)); } catch (e) {}
- }
- cb(idx);
- })
- .catch(function () { cb(null); });
- }
+  var idx = null;
+  var IDX_URL = BASE + 'data/assistant-index-' + (EN ? 'en' : 'ar') + '.json';
+  var IDX_KEY = 'mz-idx-v2-' + (EN ? 'en' : 'ar');
+  function loadIndex(cb) {
+    if (idx) return cb(idx);
+    try {
+      var c = localStorage.getItem(IDX_KEY);
+      if (c) { idx = JSON.parse(c); return cb(idx); }
+    } catch (e) {}
+    fetch(IDX_URL, { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.items) {
+          idx = d;
+          try { localStorage.setItem(IDX_KEY, JSON.stringify(d)); } catch (e) {}
+        }
+        cb(idx);
+      })
+      .catch(function () { cb(null); });
+  }
 
- function search(q, n) {
- if (!idx || !idx.items) return [];
- var ts = tokens(q);
- if (!ts.length) return [];
- var scored = [];
- var wantsCode = /(رمز|رموز|كود|code|biller)/i.test(q);
- for (var i = 0; i < idx.items.length; i++) {
- var it = idx.items[i];
- if ((it.l === 'en') !== EN) continue;
- var body = norm(it.x), head = norm(it.g || ''), title = norm(it.t || '');
- var sc = 0;
- for (var j = 0; j < ts.length; j++) {
- var t = ts[j];
- if (body.indexOf(t) >= 0) sc += 1;
- if (head.indexOf(t) >= 0) sc += 2;
- if (title.indexOf(t) >= 0) sc += 1;
- }
- if (wantsCode && /رمز مفوتر|biller/i.test(it.g || '')) sc += 3;
- if (sc >= 2) scored.push({ sc: sc, it: it });
- }
- scored.sort(function (a, b) { return b.sc - a.sc; });
- var out = [], seen = {};
- for (var k = 0; k < scored.length && out.length < (n || 3); k++) {
- var it = scored[k].it;
- if (seen[it.u + it.x.slice(0, 40)]) continue;
- seen[it.u + it.x.slice(0, 40)] = 1;
- out.push(it);
- }
- return out;
- }
+  function search(q, n) {
+    if (!idx || !idx.items) return [];
+    var ts = tokens(q);
+    if (!ts.length) return [];
+    var scored = [];
+    var wantsCode = /(رمز|رموز|كود|code|biller)/i.test(q);
+    for (var i = 0; i < idx.items.length; i++) {
+      var it = idx.items[i];
+      if ((it.l === 'en') !== EN) continue;
+      var body = norm(it.x), head = norm(it.g || ''), title = norm(it.t || '');
+      var sc = 0;
+      for (var j = 0; j < ts.length; j++) {
+        var t = ts[j];
+        if (body.indexOf(t) >= 0) sc += 1;
+        if (head.indexOf(t) >= 0) sc += 2;
+        if (title.indexOf(t) >= 0) sc += 1;
+      }
+      if (wantsCode && /رمز مفوتر|biller/i.test(it.g || '')) sc += 3;
+      if (sc >= 2) scored.push({ sc: sc, it: it });
+    }
+    scored.sort(function (a, b) { return b.sc - a.sc; });
+    var out = [], seen = {};
+    for (var k = 0; k < scored.length && out.length < (n || 3); k++) {
+      var it = scored[k].it;
+      if (seen[it.u + it.x.slice(0, 40)]) continue;
+      seen[it.u + it.x.slice(0, 40)] = 1;
+      out.push(it);
+    }
+    return out;
+  }
 
- /* ---------- state ---------- */
- var msgs = [];
- var busy = false;
- try {
- var saved = sessionStorage.getItem('mz-chat-v1');
- if (saved) msgs = JSON.parse(saved) || [];
- } catch (e) {}
- function persist() {
- try { sessionStorage.setItem('mz-chat-v1', JSON.stringify(msgs.slice(-24))); } catch (e) {}
- }
- function cid() {
- try {
- var k = localStorage.getItem('mz-cid');
- if (!k) {
- k = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
- localStorage.setItem('mz-cid', k);
- }
- return k;
- } catch (e) { return 'anon'; }
- }
+  /* ---------- state ---------- */
+  var msgs = [];
+  var busy = false;
+  try {
+    var saved = sessionStorage.getItem('mz-chat-v1');
+    if (saved) msgs = JSON.parse(saved) || [];
+  } catch (e) {}
+  function persist() {
+    try { sessionStorage.setItem('mz-chat-v1', JSON.stringify(msgs.slice(-24))); } catch (e) {}
+  }
+  function cid() {
+    try {
+      var k = localStorage.getItem('mz-cid');
+      if (!k) {
+        k = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        localStorage.setItem('mz-cid', k);
+      }
+      return k;
+    } catch (e) { return 'anon'; }
+  }
 
- /* ---------- build UI ---------- */
- var inlineHost = document.getElementById('monjez-assistant-inline');
- var panel = document.createElement('div');
- panel.className = 'mz-panel' + (inlineHost ? ' mz-inline on' : '');
- panel.setAttribute('role', 'dialog');
- panel.setAttribute('aria-label', T.title);
- panel.innerHTML =
- ' ' + esc(T.title) + ' ' + esc(T.sub) + ' ' +
- (inlineHost ? '' : ' ✕ ') +
- ' ' +
- ' ' +
- ' ' +
- ' ' +
- ' ' + esc(T.send) + ' ' +
- ' ' + (EN ? 'Independent guide. Verify amounts on the official platform.' : 'دليل مستقل. اتأكد من المبالغ على المنصة الرسمية.') +
- (inlineHost ? '' : ' · ' + (EN ? 'Full page' : 'الصفحة الكاملة') + ' ') + ' ';
+  /* ---------- build UI ---------- */
+  var inlineHost = document.getElementById('monjez-assistant-inline');
+  var panel = document.createElement('div');
+  panel.className = 'mz-panel' + (inlineHost ? ' mz-inline on' : '');
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', T.title);
+  panel.innerHTML =
+    '<div class="mz-hd"><span class="mz-dot"></span><div class="mz-tt"><b>' + esc(T.title) + '</b><small>' + esc(T.sub) + '</small></div>' +
+    (inlineHost ? '' : '<button type="button" data-mz="close" aria-label="' + esc(T.close) + '">✕</button>') +
+    '</div>' +
+    '<div class="mz-log" data-mz="log"></div>' +
+    '<div class="mz-quick" data-mz="quick"></div>' +
+    '<form class="mz-form"><textarea rows="1" data-mz="input" aria-label="' + esc(T.placeholder) + '" placeholder="' + esc(T.placeholder) + '"></textarea>' +
+    '<button type="submit" data-mz="send">' + esc(T.send) + '</button></form>' +
+    '<div class="mz-foot">' + (EN ? 'Independent guide. Verify amounts on the official platform.' : 'دليل مستقل. اتأكد من المبالغ على المنصة الرسمية.') +
+    (inlineHost ? '' : ' · <a href="' + BASE + (EN ? 'en/assistant.html' : 'assistant.html') + '">' + (EN ? 'Full page' : 'الصفحة الكاملة') + '</a>') + '</div>';
 
- var log = panel.querySelector('[data-mz=log]');
- var quick = panel.querySelector('[data-mz=quick]');
- var input = panel.querySelector('[data-mz=input]');
- var sendBtn = panel.querySelector('[data-mz=send]');
+  var log = panel.querySelector('[data-mz=log]');
+  var quick = panel.querySelector('[data-mz=quick]');
+  var input = panel.querySelector('[data-mz=input]');
+  var sendBtn = panel.querySelector('[data-mz=send]');
 
- var fab = null;
- if (inlineHost) {
- inlineHost.appendChild(panel);
- } else {
- document.body.appendChild(panel);
- fab = document.createElement('button');
- fab.type = 'button';
- fab.className = 'mz-fab';
- fab.setAttribute('aria-label', T.fab);
- fab.innerHTML = ' ' + esc(T.fab);
- document.body.appendChild(fab);
- }
+  var fab = null;
+  if (inlineHost) {
+    inlineHost.appendChild(panel);
+  } else {
+    document.body.appendChild(panel);
+    fab = document.createElement('button');
+    fab.type = 'button';
+    fab.className = 'mz-fab';
+    fab.setAttribute('aria-label', T.fab);
+    fab.innerHTML = '<b></b>' + esc(T.fab);
+    document.body.appendChild(fab);
+  }
 
- function renderQuick() {
- quick.innerHTML = '';
- if (msgs.length) return;
- T.quick.forEach(function (q) {
- var b = document.createElement('button');
- b.type = 'button';
- b.textContent = q;
- b.addEventListener('click', function () { ask(q); });
- quick.appendChild(b);
- });
- }
+  function renderQuick() {
+    quick.innerHTML = '';
+    if (msgs.length) return;
+    T.quick.forEach(function (q) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = q;
+      b.addEventListener('click', function () { ask(q); });
+      quick.appendChild(b);
+    });
+  }
 
- function bubble(m) {
- var d = document.createElement('div');
- d.className = 'mz-m ' + (m.role === 'user' ? 'u' : 'a');
- d.innerHTML = linkify(m.text || '');
- if (m.role !== 'user') {
- if (m.local) {
- var tag = document.createElement('div');
- tag.innerHTML = ' ' + esc(T.localTag) + ' ';
- d.appendChild(tag);
- }
- if (m.src && m.src.length) {
- var s = document.createElement('div');
- s.className = 'mz-src';
- var seenSrc = {};
- s.innerHTML = T.srcLabel + ': ' + m.src.filter(function (x) {
- if (seenSrc[x.u]) return false;
- seenSrc[x.u] = 1; return true;
- }).map(function (x) {
- return ' ' + esc(x.t || x.u) + ' ';
- }).join(' · ');
- d.appendChild(s);
- }
- }
- return d;
- }
+  function bubble(m) {
+    var d = document.createElement('div');
+    d.className = 'mz-m ' + (m.role === 'user' ? 'u' : 'a');
+    d.innerHTML = linkify(m.text || '');
+    if (m.role !== 'user') {
+      if (m.local) {
+        var tag = document.createElement('div');
+        tag.innerHTML = '<span class="mz-tag">' + esc(T.localTag) + '</span>';
+        d.appendChild(tag);
+      }
+      if (m.src && m.src.length) {
+        var s = document.createElement('div');
+        s.className = 'mz-src';
+        var seenSrc = {};
+        s.innerHTML = T.srcLabel + ': ' + m.src.filter(function (x) {
+          if (seenSrc[x.u]) return false;
+          seenSrc[x.u] = 1; return true;
+        }).map(function (x) {
+          return '<a href="' + BASE + x.u + '">' + esc(x.t || x.u) + '</a>';
+        }).join(' · ');
+        d.appendChild(s);
+      }
+    }
+    return d;
+  }
 
- function render() {
- log.innerHTML = '';
- if (!msgs.length) {
- var hi = document.createElement('div');
- hi.className = 'mz-m a';
- hi.textContent = T.intro;
- log.appendChild(hi);
- }
- msgs.forEach(function (m) { log.appendChild(bubble(m)); });
- renderQuick();
- log.scrollTop = log.scrollHeight;
- }
+  function render() {
+    log.innerHTML = '';
+    if (!msgs.length) {
+      var hi = document.createElement('div');
+      hi.className = 'mz-m a';
+      hi.textContent = T.intro;
+      log.appendChild(hi);
+    }
+    msgs.forEach(function (m) { log.appendChild(bubble(m)); });
+    renderQuick();
+    log.scrollTop = log.scrollHeight;
+  }
 
- function typing(on) {
- var el = log.querySelector('.mz-typing');
- if (on && !el) {
- var t = document.createElement('div');
- t.className = 'mz-typing';
- t.innerHTML = ' ';
- log.appendChild(t);
- log.scrollTop = log.scrollHeight;
- } else if (!on && el) {
- el.remove();
- }
- }
+  function typing(on) {
+    var el = log.querySelector('.mz-typing');
+    if (on && !el) {
+      var t = document.createElement('div');
+      t.className = 'mz-typing';
+      t.innerHTML = '<i></i><i></i><i></i>';
+      log.appendChild(t);
+      log.scrollTop = log.scrollHeight;
+    } else if (!on && el) {
+      el.remove();
+    }
+  }
 
- function setOpen(v) {
- panel.classList.toggle('on', !!v || !!inlineHost);
- if (v) { render(); setTimeout(function () { input.focus(); }, 60); }
- }
- if (fab) fab.addEventListener('click', function () { setOpen(!panel.classList.contains('on')); });
- var closeBtn = panel.querySelector('[data-mz=close]');
- if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
+  function setOpen(v) {
+    panel.classList.toggle('on', !!v || !!inlineHost);
+    if (v) { render(); setTimeout(function () { input.focus(); }, 60); }
+  }
+  if (fab) fab.addEventListener('click', function () { setOpen(!panel.classList.contains('on')); });
+  var closeBtn = panel.querySelector('[data-mz=close]');
+  if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
 
- /* ---------- ask ---------- */
- function ask(text) {
- text = String(text || '').trim();
- if (!text || busy) return;
- busy = true;
- sendBtn.disabled = true;
- msgs.push({ role: 'user', text: text });
- persist(); render();
- input.value = '';
- typing(true);
+  /* ---------- ask ---------- */
+  function ask(text) {
+    text = String(text || '').trim();
+    if (!text || busy) return;
+    busy = true;
+    sendBtn.disabled = true;
+    msgs.push({ role: 'user', text: text });
+    persist(); render();
+    input.value = '';
+    typing(true);
 
- loadIndex(function () {
- var hits = search(text, 3);
- var ctx = hits.map(function (h) { return { t: (h.g ? h.g + ' — ' : '') + (h.t || ''), u: h.u, x: h.x }; });
- var hist = msgs.slice(-7, -1).map(function (m) { return { role: m.role === 'user' ? 'user' : 'model', text: m.text }; });
+    loadIndex(function () {
+      var hits = search(text, 3);
+      var ctx = hits.map(function (h) { return { t: (h.g ? h.g + ' — ' : '') + (h.t || ''), u: h.u, x: h.x }; });
+      var hist = msgs.slice(-7, -1).map(function (m) { return { role: m.role === 'user' ? 'user' : 'model', text: m.text }; });
 
- var done = function (answer, local, src) {
- typing(false);
- busy = false;
- sendBtn.disabled = false;
- msgs.push({ role: 'model', text: answer, local: !!local, src: src || [] });
- persist(); render();
- };
+      var done = function (answer, local, src) {
+        typing(false);
+        busy = false;
+        sendBtn.disabled = false;
+        msgs.push({ role: 'model', text: answer, local: !!local, src: src || [] });
+        persist(); render();
+      };
 
- var fallback = function (extra) {
- if (hits.length) {
- var h = hits[0];
- var txt = (extra ? extra + '\n\n' : T.offline + '\n\n') + (h.x || '');
- done(txt, true, [{ u: h.u, t: h.t }]);
- } else {
- done(extra || T.nothing, true, []);
- }
- };
+      var fallback = function (extra) {
+        if (hits.length) {
+          var h = hits[0];
+          var txt = (extra ? extra + '\n\n' : T.offline + '\n\n') + (h.x || '');
+          done(txt, true, [{ u: h.u, t: h.t }]);
+        } else {
+          done(extra || T.nothing, true, []);
+        }
+      };
 
- var body = JSON.stringify({ q: text, cid: cid(), history: hist, ctx: ctx });
- var to = setTimeout(function () { fallback(); }, 25000);
- fetch(ENDPOINT, {
- method: 'POST',
- headers: { 'Content-Type': 'text/plain;charset=utf-8' },
- body: body
- }).then(function (r) { return r.json(); }).then(function (d) {
- clearTimeout(to);
- if (d && d.ok && d.answer) {
- var cited = hits.filter(function (h) { return d.answer.indexOf(h.u) >= 0; });
- var picked = cited.length ? cited : hits.slice(0, 1);
- done(d.answer, false, picked.map(function (h) { return { u: h.u, t: h.t }; }));
- } else if (d && d.error === 'rate_limited') {
- fallback(T.rate);
- } else {
- fallback();
- }
- }).catch(function () {
- clearTimeout(to);
- fallback();
- });
- });
- }
+      var body = JSON.stringify({ q: text, cid: cid(), history: hist, ctx: ctx });
+      var to = setTimeout(function () { fallback(); }, 25000);
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: body
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        clearTimeout(to);
+        if (d && d.ok && d.answer) {
+          var cited = hits.filter(function (h) { return d.answer.indexOf(h.u) >= 0; });
+          var picked = cited.length ? cited : hits.slice(0, 1);
+          done(d.answer, false, picked.map(function (h) { return { u: h.u, t: h.t }; }));
+        } else if (d && d.error === 'rate_limited') {
+          fallback(T.rate);
+        } else {
+          fallback();
+        }
+      }).catch(function () {
+        clearTimeout(to);
+        fallback();
+      });
+    });
+  }
 
- panel.querySelector('form').addEventListener('submit', function (e) {
- e.preventDefault();
- ask(input.value);
- });
- input.addEventListener('keydown', function (e) {
- if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input.value); }
- });
+  panel.querySelector('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    ask(input.value);
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input.value); }
+  });
 
- render();
+  render();
 
- // واجهة برمجية بسيطة للصفحة الكاملة
- window.MonjezAssistant = { ask: ask, open: function () { setOpen(true); } };
+  // واجهة برمجية بسيطة للصفحة الكاملة
+  window.MonjezAssistant = { ask: ask, open: function () { setOpen(true); } };
 })();

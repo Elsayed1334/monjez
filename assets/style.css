@@ -265,3 +265,18 @@ footer.site a:hover{color:var(--gold-soft)}
 .sharebar .wa:hover{border-color:var(--gold);color:var(--navy)}
 .sharebar .wa svg{color:#25D366}
 .btn.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+
+/* keep the header nav on one line on desktop now that there are 11 items */
+@media(min-width:901px){
+  nav.main{gap:2px}
+  nav.main a{font-size:13.5px;padding:7px 8px}
+  .lang{font-size:13px;padding:5px 10px}
+}
+@media(min-width:901px) and (max-width:1180px){
+  nav.main a{font-size:12.5px;padding:6px 6px}
+  .brand img{height:34px}
+}
+
+@media(max-width:1180px){
+  nav.main a[data-slug="letter"],nav.main a[data-slug="services"]{display:none}
+}
