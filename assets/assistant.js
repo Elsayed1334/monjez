@@ -105,6 +105,9 @@
   }
   function linkify(s) {
     var h = esc(s);
+    h = h.replace(/\[([^\]\n]{1,80})\]\(((?:[\w\-]+\/)*[\w\-]+\.html)\)/g, function (m, txt, href) {
+      return '<a href="' + BASE + href + '">' + txt + '</a>';
+    });
     h = h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
     h = h.replace(/(^|[\s(])((?:[\w\-]+\/)*[\w\-]+\.html)(?=[\s).,،؛:]|$)/g, function (m, p1, p2) {
       return p1 + '<a href="' + BASE + p2 + '">' + p2 + '</a>';
@@ -346,7 +349,9 @@
       }).then(function (r) { return r.json(); }).then(function (d) {
         clearTimeout(to);
         if (d && d.ok && d.answer) {
-          done(d.answer, false, hits.slice(0, 2).map(function (h) { return { u: h.u, t: h.t }; }));
+          var cited = hits.filter(function (h) { return d.answer.indexOf(h.u) >= 0; });
+          var picked = cited.length ? cited : hits.slice(0, 1);
+          done(d.answer, false, picked.map(function (h) { return { u: h.u, t: h.t }; }));
         } else if (d && d.error === 'rate_limited') {
           fallback(T.rate);
         } else {
