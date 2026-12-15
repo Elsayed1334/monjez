@@ -105,3 +105,15 @@
   });
   window.addEventListener('appinstalled', function(){ btn.hidden = true; });
 })();
+
+/* المساعد الآلي — ملف مستقل (متضاف في آخر الملف عشان يشتغل في كل الصفحات) */
+(function () {
+  if (window.__mzAssistantLoaded) return;
+  window.__mzAssistantLoaded = true;
+  var cur = document.currentScript && document.currentScript.src;
+  var base = cur ? cur.replace(/assets\/app\.js.*$/, '') : (window.MONJEZ_BASE || '');
+  var s = document.createElement('script');
+  s.src = base + 'assets/assistant.js';
+  s.async = true;
+  document.body.appendChild(s);
+})();
