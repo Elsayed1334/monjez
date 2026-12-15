@@ -158,6 +158,7 @@
     var ts = tokens(q);
     if (!ts.length) return [];
     var scored = [];
+    var wantsCode = /(رمز|رموز|كود|code|biller)/i.test(q);
     for (var i = 0; i < idx.items.length; i++) {
       var it = idx.items[i];
       if ((it.l === 'en') !== EN) continue;
@@ -169,6 +170,7 @@
         if (head.indexOf(t) >= 0) sc += 2;
         if (title.indexOf(t) >= 0) sc += 1;
       }
+      if (wantsCode && /رمز مفوتر|biller/i.test(it.g || '')) sc += 3;
       if (sc >= 2) scored.push({ sc: sc, it: it });
     }
     scored.sort(function (a, b) { return b.sc - a.sc; });
@@ -263,7 +265,11 @@
       if (m.src && m.src.length) {
         var s = document.createElement('div');
         s.className = 'mz-src';
-        s.innerHTML = T.srcLabel + ': ' + m.src.map(function (x) {
+        var seenSrc = {};
+        s.innerHTML = T.srcLabel + ': ' + m.src.filter(function (x) {
+          if (seenSrc[x.u]) return false;
+          seenSrc[x.u] = 1; return true;
+        }).map(function (x) {
           return '<a href="' + BASE + x.u + '">' + esc(x.t || x.u) + '</a>';
         }).join(' · ');
         d.appendChild(s);
