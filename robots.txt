@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://elsayed1334.github.io/monjez/sitemap.xml
