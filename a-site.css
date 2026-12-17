@@ -1,9 +1,0 @@
-/* ===== هوية A على منجز ===== */
-:root{
-  --navy:#0b6b4f; --navy-2:#084f3b; --navy-3:#0d7d5c;
-  --gold:#a97a12; --gold-soft:#d9c08a; --gold-pale:#f3ead6;
-  --cream:#f7f3e9; --paper:#fffdf8;
-  --ink:#1d2a24; --muted:#5a6a61; --line:#e3dbc9;
-  --radius:14px; --shadow:0 10px 26px rgba(11,107,79,.10);
-}
-body.v-a{ background:#f7f3e9; color:#1d2a24; font-family:"Cairo","Noto Sans Arabic","Segoe UI",system-ui,sans-serif; }
