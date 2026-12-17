@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://elsayed1334.github.io/monjez/sitemap.xml
+Sitemap: https://monjez.itqan-ifrs.com/sitemap.xml
